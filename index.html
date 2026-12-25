@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crypto Scout">
+<link rel="manifest" href="manifest.json">
+<title>Crypto Scout</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364f;--muted:#9aabc2;--text:#f3f6fb;--green:#25d695;--red:#ff6878;--yellow:#ffd166;--blue:#79aaff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101c31,#090f1a 55%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom))}
+header{padding:18px 2px 12px;display:flex;justify-content:space-between;align-items:center}h1{font-size:23px;margin:0;letter-spacing:-.5px}.sub{color:var(--muted);font-size:12px;margin-top:5px}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 10px;color:var(--muted);font-size:11px}
+.actions{display:flex;gap:8px;margin:10px 0 14px}button,select{background:#1a2a43;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14px}button.primary{background:#2563eb;border-color:#2563eb;font-weight:700;flex:1}button:disabled{opacity:.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.stat,.card{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:16px;padding:13px}.stat small{color:var(--muted);display:block;font-size:11px}.stat strong{font-size:18px;display:block;margin-top:6px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}.sectionhead h2{font-size:16px;margin:0}.muted{color:var(--muted);font-size:12px}
+.signal{margin-bottom:9px}.topline{display:flex;justify-content:space-between;align-items:center;gap:8px}.coin{font-weight:750;font-size:16px}.tag{font-size:11px;font-weight:800;padding:6px 9px;border-radius:99px}.long{background:#123d32;color:var(--green)}.short{background:#421f2b;color:var(--red)}.wait{background:#40351d;color:var(--yellow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.metric{background:#0d1727;border-radius:10px;padding:9px}.metric small{display:block;color:var(--muted);font-size:10px}.metric b{display:block;font-size:13px;margin-top:4px;overflow-wrap:anywhere}
+.bar{height:5px;background:#26364f;border-radius:9px;margin-top:10px;overflow:hidden}.bar span{display:block;height:100%;background:var(--blue)}
+.note{line-height:1.45;background:#15243a;border:1px solid var(--line);padding:12px;border-radius:13px;color:#c6d4e7;font-size:12px;margin-top:14px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px 8px}.error{color:var(--red);font-size:12px;margin:8px 2px}.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1}.tabs .active{border-color:var(--blue);color:#fff}
+.hidden{display:none}.detail p{margin:7px 0;color:var(--muted);font-size:13px}
+@media(min-width:700px){body{max-width:760px;margin:auto}.signals{display:grid;grid-template-columns:1fr 1fr;gap:10px}.signal{margin:0}}
+</style>
+</head>
+<body>
+<header><div><h1>⚡ Crypto Scout</h1><div class="sub">Kryptoskanner · scalping · kun analyse</div></div><div class="pill" id="status">Klar</div></header>
+<div class="actions"><button class="primary" id="scan">↻ Skann markedet</button><select id="tf" aria-label="Tidsramme"><option value="1m">1 min</option><option value="5m" selected>5 min</option><option value="15m">15 min</option></select></div>
+<div class="stats">
+ <div class="stat"><small>Analysert</small><strong id="count">–</strong></div>
+ <div class="stat"><small>LONG</small><strong id="longs" style="color:var(--green)">–</strong></div>
+ <div class="stat"><small>SHORT</small><strong id="shorts" style="color:var(--red)">–</strong></div>
+</div>
+<div class="sectionhead"><h2>Signaler</h2><span class="muted" id="updated">Ikke oppdatert</span></div>
+<div id="signals" class="signals"><div class="card muted">Trykk «Skann markedet» for å hente gratis markedsdata.</div></div>
+<div id="error" class="error"></div>
+<div class="note"><b>Viktig om signalene:</b> Dette er regelbasert teknisk analyse, ikke ekte prediktiv AI og ikke garanterte kjøps-/salgssignaler. LONG/SHORT er kun indikasjoner. Ingen ordre blir lagt inn. Krypto er svært risikabelt; test på papir først.</div>
+<div class="sectionhead"><h2>Om beregningen</h2></div>
+<div class="card detail"><p>Skanneren vurderer EMA 9/21/50, RSI, MACD og volum på valgt tidsramme.</p><p>Signalstyrke er en poengscore fra indikatorene – <b>ikke</b> sannsynlighet for gevinst.</p><p>Stop-loss og take-profit vises som illustrative nivåer basert på ATR. Spread, gebyrer og slippage kan gjøre faktisk resultat annerledes.</p></div>
+<footer>Datakilde: offentlige Binance-markedsdata · Ingen API-nøkkel · Ingen betalt tjeneste</footer>
+<script>
+const symbols=["BTCUSDT","ETHUSDT","SOLUSDT","XRPUSDT","BNBUSDT","DOGEUSDT","ADAUSDT","LINKUSDT","AVAXUSDT","SUIUSDT"];
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:n<1?6:2});
+function ema(values,period){let k=2/(period+1),out=[values[0]];for(let i=1;i<values.length;i++)out.push(values[i]*k+out[i-1]*(1-k));return out}
+function rsi(values,p=14){let gains=0,losses=0;for(let i=values.length-p;i<values.length;i++){let d=values[i]-values[i-1];if(d>0)gains+=d;else losses-=d}let rs=(gains/p)/((losses/p)||1e-10);return 100-100/(1+rs)}
+function analyze(symbol,rows){
+ const c=rows.map(x=>+x[4]),v=rows.map(x=>+x[5]),high=rows.map(x=>+x[2]),low=rows.map(x=>+x[3]);
+ const e9=ema(c,9),e21=ema(c,21),e50=ema(c,50),rv=rsi(c);
+ const macdLine=ema(c,12).map((x,i)=>x-ema(c,26)[i]),sig=ema(macdLine,9);
+ let score=0,why=[];
+ if(e9.at(-1)>e21.at(-1)){score++;why.push("EMA 9 over EMA 21")}else{score--;why.push("EMA 9 under EMA 21")}
+ if(e21.at(-1)>e50.at(-1))score++;else score--;
+ if(macdLine.at(-1)>sig.at(-1))score++;else score--;
+ if(rv>52){score++;why.push("RSI positiv")}else if(rv<48){score--;why.push("RSI negativ")}
+ let avgVol=v.slice(-21,-1).reduce((a,b)=>a+b,0)/20;
+ if(v.at(-1)>avgVol*1.15)score+=score>=0?1:-1;
+ let atr=0;for(let i=high.length-14;i<high.length;i++)atr+=Math.max(high[i]-low[i],Math.abs(high[i]-c[i-1]),Math.abs(low[i]-c[i-1]));atr/=14;
+ let side=score>=3?"LONG":score<=-3?"SHORT":"VENT",price=c.at(-1);
+ let sl=side==="LONG"?price-1.5*atr:side==="SHORT"?price+1.5*atr:null;
+ let tp=side==="LONG"?price+2*atr:side==="SHORT"?price-2*atr:null;
+ return {symbol,side,score,price,sl,tp,rsi:rv,atr,why};
+}
+function card(x){
+ const cls=x.side==="LONG"?"long":x.side==="SHORT"?"short":"wait";
+ const strength=Math.min(100,Math.abs(x.score)/5*100);
+ return `<div class="card signal"><div class="topline"><div><div class="coin">${x.symbol.replace("USDT","")} <span class="muted">/ USDT</span></div><div class="muted" style="margin-top:4px">Pris ${fmt(x.price)}</div></div><span class="tag ${cls}">${x.side}</span></div><div class="bar"><span style="width:${strength}%"></span></div><div class="topline muted" style="margin-top:5px"><span>Indikator-score</span><span>${x.score>0?"+":""}${x.score} / 5</span></div><div class="grid2"><div class="metric"><small>RSI (14)</small><b>${x.rsi.toFixed(1)}</b></div><div class="metric"><small>ATR (14)</small><b>${fmt(x.atr)}</b></div><div class="metric"><small>Illustrativ stop-loss</small><b>${x.sl===null?"–":fmt(x.sl)}</b></div><div class="metric"><small>Illustrativ take-profit</small><b>${x.tp===null?"–":fmt(x.tp)}</b></div></div></div>`;
+}
+async function scan(){
+ const btn=$("scan");btn.disabled=true;$("status").textContent="Henter…";$("error").textContent="";$("signals").innerHTML='<div class="card muted">Henter markedsdata fra Binance…</div>';
+ let results=[],fails=[];
+ const interval=$("tf").value;
+ await Promise.all(symbols.map(async s=>{
+  try{
+   const url=`https://api.binance.com/api/v3/klines?symbol=${s}&interval=${interval}&limit=100`;
+   const r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);
+   const data=await r.json();if(!Array.isArray(data)||data.length<60)throw new Error("For lite data");
+   results.push(analyze(s,data));
+  }catch(e){fails.push(s+": "+e.message)}
+ }));
+ results.sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
+ $("signals").innerHTML=results.length?results.map(card).join(""):'<div class="card muted">Ingen markedsdata tilgjengelig akkurat nå.</div>';
+ $("count").textContent=results.length;$("longs").textContent=results.filter(x=>x.side==="LONG").length;$("shorts").textContent=results.filter(x=>x.side==="SHORT").length;
+ $("updated").textContent=new Date().toLocaleTimeString("no-NO",{hour:"2-digit",minute:"2-digit"});
+ $("status").textContent=fails.length? "Delvis data":"Oppdatert";
+ if(fails.length)$("error").textContent="Noen markeder kunne ikke hentes. Binance kan begrense forespørsler eller være utilgjengelig.";
+ btn.disabled=false;
+}
+$("scan").addEventListener("click",scan);
+$("tf").addEventListener("change",scan);
+scan();
+</script>
+</body></html>
