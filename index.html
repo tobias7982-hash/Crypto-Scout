@@ -1,95 +1,56 @@
-<!doctype html>
-<html lang="no">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Crypto Scout">
-<link rel="manifest" href="manifest.json">
-<title>Crypto Scout</title>
+<!doctype html><html lang="no"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Crypto Scout">
+<link rel="manifest" href="manifest.json"><title>Crypto Scout V2</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#26364f;--muted:#9aabc2;--text:#f3f6fb;--green:#25d695;--red:#ff6878;--yellow:#ffd166;--blue:#79aaff}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101c31,#090f1a 55%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom))}
-header{padding:18px 2px 12px;display:flex;justify-content:space-between;align-items:center}h1{font-size:23px;margin:0;letter-spacing:-.5px}.sub{color:var(--muted);font-size:12px;margin-top:5px}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 10px;color:var(--muted);font-size:11px}
+header{padding:18px 2px 12px;display:flex;justify-content:space-between;align-items:center}h1{font-size:23px;margin:0}.sub,.muted,.small{color:var(--muted);font-size:12px}.sub{margin-top:5px}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 10px;color:var(--muted);font-size:11px}
 .actions{display:flex;gap:8px;margin:10px 0 14px}button,select{background:#1a2a43;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14px}button.primary{background:#2563eb;border-color:#2563eb;font-weight:700;flex:1}button:disabled{opacity:.5}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.stat,.card{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:16px;padding:13px}.stat small{color:var(--muted);display:block;font-size:11px}.stat strong{font-size:18px;display:block;margin-top:6px}
-.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}.sectionhead h2{font-size:16px;margin:0}.muted{color:var(--muted);font-size:12px}
-.signal{margin-bottom:9px}.topline{display:flex;justify-content:space-between;align-items:center;gap:8px}.coin{font-weight:750;font-size:16px}.tag{font-size:11px;font-weight:800;padding:6px 9px;border-radius:99px}.long{background:#123d32;color:var(--green)}.short{background:#421f2b;color:var(--red)}.wait{background:#40351d;color:var(--yellow)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.metric{background:#0d1727;border-radius:10px;padding:9px}.metric small{display:block;color:var(--muted);font-size:10px}.metric b{display:block;font-size:13px;margin-top:4px;overflow-wrap:anywhere}
-.bar{height:5px;background:#26364f;border-radius:9px;margin-top:10px;overflow:hidden}.bar span{display:block;height:100%;background:var(--blue)}
-.note{line-height:1.45;background:#15243a;border:1px solid var(--line);padding:12px;border-radius:13px;color:#c6d4e7;font-size:12px;margin-top:14px}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:22px 8px}.error{color:var(--red);font-size:12px;margin:8px 2px}.tabs{display:flex;gap:8px;margin:12px 0}.tabs button{flex:1}.tabs .active{border-color:var(--blue);color:#fff}
-.hidden{display:none}.detail p{margin:7px 0;color:var(--muted);font-size:13px}
-@media(min-width:700px){body{max-width:760px;margin:auto}.signals{display:grid;grid-template-columns:1fr 1fr;gap:10px}.signal{margin:0}}
-</style>
-</head>
-<body>
-<header><div><h1>⚡ Crypto Scout</h1><div class="sub">Kryptoskanner · scalping · kun analyse</div></div><div class="pill" id="status">Klar</div></header>
-<div class="actions"><button class="primary" id="scan">↻ Skann markedet</button><select id="tf" aria-label="Tidsramme"><option value="1m">1 min</option><option value="5m" selected>5 min</option><option value="15m">15 min</option></select></div>
-<div class="stats">
- <div class="stat"><small>Analysert</small><strong id="count">–</strong></div>
- <div class="stat"><small>LONG</small><strong id="longs" style="color:var(--green)">–</strong></div>
- <div class="stat"><small>SHORT</small><strong id="shorts" style="color:var(--red)">–</strong></div>
-</div>
-<div class="sectionhead"><h2>Signaler</h2><span class="muted" id="updated">Ikke oppdatert</span></div>
-<div id="signals" class="signals"><div class="card muted">Trykk «Skann markedet» for å hente gratis markedsdata.</div></div>
-<div id="error" class="error"></div>
-<div class="note"><b>Viktig om signalene:</b> Dette er regelbasert teknisk analyse, ikke ekte prediktiv AI og ikke garanterte kjøps-/salgssignaler. LONG/SHORT er kun indikasjoner. Ingen ordre blir lagt inn. Krypto er svært risikabelt; test på papir først.</div>
-<div class="sectionhead"><h2>Om beregningen</h2></div>
-<div class="card detail"><p>Skanneren vurderer EMA 9/21/50, RSI, MACD og volum på valgt tidsramme.</p><p>Signalstyrke er en poengscore fra indikatorene – <b>ikke</b> sannsynlighet for gevinst.</p><p>Stop-loss og take-profit vises som illustrative nivåer basert på ATR. Spread, gebyrer og slippage kan gjøre faktisk resultat annerledes.</p></div>
-<footer>Datakilde: offentlige Binance-markedsdata · Ingen API-nøkkel · Ingen betalt tjeneste</footer>
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}.stat,.card{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:16px;padding:12px}.stat small{color:var(--muted);display:block;font-size:10px}.stat strong{font-size:18px;display:block;margin-top:6px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px}.sectionhead h2{font-size:16px;margin:0}.signal{margin-bottom:9px}.topline{display:flex;justify-content:space-between;align-items:center;gap:8px}.coin{font-weight:750;font-size:16px}.tag{font-size:10px;font-weight:800;padding:6px 9px;border-radius:99px;white-space:nowrap}.entry{background:#123d32;color:var(--green)}.early{background:#203552;color:#9cc6ff}.late{background:#49351e;color:var(--yellow)}.wait{background:#292f3b;color:#bdc7d7}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.metric{background:#0d1727;border-radius:10px;padding:9px}.metric small{display:block;color:var(--muted);font-size:10px}.metric b{display:block;font-size:13px;margin-top:4px;overflow-wrap:anywhere}.bar{height:5px;background:#26364f;border-radius:9px;margin-top:10px;overflow:hidden}.bar span{display:block;height:100%;background:var(--blue)}
+.note{line-height:1.5;background:#15243a;border:1px solid var(--line);padding:12px;border-radius:13px;color:#c6d4e7;font-size:12px;margin-top:14px}.error{color:var(--red);font-size:12px;margin:8px 2px}.filters{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px}.filters button{white-space:nowrap;padding:8px 11px;font-size:12px}.filters button.active{border-color:var(--blue);background:#20395c}.detail p{margin:7px 0;color:var(--muted);font-size:13px}footer{text-align:center;color:var(--muted);font-size:11px;padding:22px 8px}
+@media(min-width:700px){body{max-width:800px;margin:auto}.signals{display:grid;grid-template-columns:1fr 1fr;gap:10px}.signal{margin:0}}
+</style></head><body>
+<header><div><h1>⚡ Crypto Scout <span style="font-size:11px;color:#79aaff">V2</span></h1><div class="sub">Tidlige oppsett · multi-timeframe · scalping</div></div><div class="pill" id="status">Klar</div></header>
+<div class="actions"><button class="primary" id="scan">↻ Skann markedet</button><select id="tf" aria-label="Tidsramme">
+<option value="1m">1 min</option><option value="5m" selected>5 min</option><option value="15m">15 min</option><option value="30m">30 min</option><option value="45m">45 min</option><option value="1h">60 min</option><option value="2h">120 min</option><option value="3h">180 min</option><option value="5h">300 min</option><option value="1d">1 dag</option></select></div>
+<div class="stats"><div class="stat"><small>Analysert</small><strong id="count">–</strong></div><div class="stat"><small>ENTRY</small><strong id="entries" style="color:var(--green)">–</strong></div><div class="stat"><small>TIDLIG</small><strong id="early" style="color:var(--blue)">–</strong></div><div class="stat"><small>SHORT</small><strong id="shorts" style="color:var(--red)">–</strong></div></div>
+<div class="sectionhead"><h2>Markedssignaler</h2><span class="muted" id="updated">Ikke oppdatert</span></div>
+<div class="filters" id="filters"><button class="active" data-filter="ALL">Alle</button><button data-filter="ENTRY">Entry</button><button data-filter="EARLY">Tidlig setup</button><button data-filter="LATE">Sen</button><button data-filter="WAIT">Vent</button></div>
+<div id="signals" class="signals"><div class="card muted">Henter markedsdata…</div></div><div id="error" class="error"></div>
+<div class="note"><b>Signalene:</b><br><b style="color:var(--green)">ENTRY:</b> Oppsett og timing har flere bekreftelser.<br><b style="color:#9cc6ff">TIDLIG SETUP:</b> Momentum kan være i ferd med å snu, men inngang er ikke bekreftet.<br><b style="color:var(--yellow)">SEN:</b> Bevegelsen kan allerede være strukket – ikke jag prisen.<br><b>VENT:</b> Indikatorene er blandede eller for svake.</div>
+<div class="sectionhead"><h2>Hvordan V2 analyserer</h2></div><div class="card detail">
+<p><b>Multi-timeframe:</b> Sammenholder valgt tidsramme med en høyere tidsramme for å vise om retningen støttes av større trend.</p>
+<p><b>Timing:</b> Ser etter EMA-pullback, RSI, MACD-momentum, volum og om prisen er for langt fra EMA 9.</p>
+<p><b>45 minutter:</b> Lages ved å gruppere tre 15-minutters lys. De øvrige intervallene hentes direkte fra Binance.</p>
+<p><b>Poengscore:</b> Viser styrken i indikator-samsvaret, ikke sannsynlighet for gevinst.</p></div>
+<div class="note"><b>Viktig:</b> Dette er teknisk analyse, ikke prediktiv AI eller finansråd. Ingen treffsikkerhet kan loves uten historisk testing. Signaler kan feile, og gebyrer, spread og slippage påvirker resultatet. Ingen handler utføres. Bruk demo/papirhandel før ekte penger.</div>
+<footer>Offentlige Binance-markedsdata · Ingen API-nøkkel · Ingen betalt AI-tjeneste</footer>
 <script>
-const symbols=["BTCUSDT","ETHUSDT","SOLUSDT","XRPUSDT","BNBUSDT","DOGEUSDT","ADAUSDT","LINKUSDT","AVAXUSDT","SUIUSDT"];
-const $=id=>document.getElementById(id);
+const symbols=["BTCUSDT","ETHUSDT","SOLUSDT","XRPUSDT","BNBUSDT","DOGEUSDT","ADAUSDT","LINKUSDT","AVAXUSDT","SUIUSDT"],$=id=>document.getElementById(id);let allResults=[],activeFilter="ALL";
 const fmt=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:n<1?6:2});
-function ema(values,period){let k=2/(period+1),out=[values[0]];for(let i=1;i<values.length;i++)out.push(values[i]*k+out[i-1]*(1-k));return out}
-function rsi(values,p=14){let gains=0,losses=0;for(let i=values.length-p;i<values.length;i++){let d=values[i]-values[i-1];if(d>0)gains+=d;else losses-=d}let rs=(gains/p)/((losses/p)||1e-10);return 100-100/(1+rs)}
-function analyze(symbol,rows){
- const c=rows.map(x=>+x[4]),v=rows.map(x=>+x[5]),high=rows.map(x=>+x[2]),low=rows.map(x=>+x[3]);
- const e9=ema(c,9),e21=ema(c,21),e50=ema(c,50),rv=rsi(c);
- const macdLine=ema(c,12).map((x,i)=>x-ema(c,26)[i]),sig=ema(macdLine,9);
- let score=0,why=[];
- if(e9.at(-1)>e21.at(-1)){score++;why.push("EMA 9 over EMA 21")}else{score--;why.push("EMA 9 under EMA 21")}
- if(e21.at(-1)>e50.at(-1))score++;else score--;
- if(macdLine.at(-1)>sig.at(-1))score++;else score--;
- if(rv>52){score++;why.push("RSI positiv")}else if(rv<48){score--;why.push("RSI negativ")}
- let avgVol=v.slice(-21,-1).reduce((a,b)=>a+b,0)/20;
- if(v.at(-1)>avgVol*1.15)score+=score>=0?1:-1;
- let atr=0;for(let i=high.length-14;i<high.length;i++)atr+=Math.max(high[i]-low[i],Math.abs(high[i]-c[i-1]),Math.abs(low[i]-c[i-1]));atr/=14;
- let side=score>=3?"LONG":score<=-3?"SHORT":"VENT",price=c.at(-1);
- let sl=side==="LONG"?price-1.5*atr:side==="SHORT"?price+1.5*atr:null;
- let tp=side==="LONG"?price+2*atr:side==="SHORT"?price-2*atr:null;
- return {symbol,side,score,price,sl,tp,rsi:rv,atr,why};
-}
-function card(x){
- const cls=x.side==="LONG"?"long":x.side==="SHORT"?"short":"wait";
- const strength=Math.min(100,Math.abs(x.score)/5*100);
- return `<div class="card signal"><div class="topline"><div><div class="coin">${x.symbol.replace("USDT","")} <span class="muted">/ USDT</span></div><div class="muted" style="margin-top:4px">Pris ${fmt(x.price)}</div></div><span class="tag ${cls}">${x.side}</span></div><div class="bar"><span style="width:${strength}%"></span></div><div class="topline muted" style="margin-top:5px"><span>Indikator-score</span><span>${x.score>0?"+":""}${x.score} / 5</span></div><div class="grid2"><div class="metric"><small>RSI (14)</small><b>${x.rsi.toFixed(1)}</b></div><div class="metric"><small>ATR (14)</small><b>${fmt(x.atr)}</b></div><div class="metric"><small>Illustrativ stop-loss</small><b>${x.sl===null?"–":fmt(x.sl)}</b></div><div class="metric"><small>Illustrativ take-profit</small><b>${x.tp===null?"–":fmt(x.tp)}</b></div></div></div>`;
-}
-async function scan(){
- const btn=$("scan");btn.disabled=true;$("status").textContent="Henter…";$("error").textContent="";$("signals").innerHTML='<div class="card muted">Henter markedsdata fra Binance…</div>';
- let results=[],fails=[];
- const interval=$("tf").value;
- await Promise.all(symbols.map(async s=>{
-  try{
-   const url=`https://api.binance.com/api/v3/klines?symbol=${s}&interval=${interval}&limit=100`;
-   const r=await fetch(url);if(!r.ok)throw new Error("HTTP "+r.status);
-   const data=await r.json();if(!Array.isArray(data)||data.length<60)throw new Error("For lite data");
-   results.push(analyze(s,data));
-  }catch(e){fails.push(s+": "+e.message)}
- }));
- results.sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
- $("signals").innerHTML=results.length?results.map(card).join(""):'<div class="card muted">Ingen markedsdata tilgjengelig akkurat nå.</div>';
- $("count").textContent=results.length;$("longs").textContent=results.filter(x=>x.side==="LONG").length;$("shorts").textContent=results.filter(x=>x.side==="SHORT").length;
- $("updated").textContent=new Date().toLocaleTimeString("no-NO",{hour:"2-digit",minute:"2-digit"});
- $("status").textContent=fails.length? "Delvis data":"Oppdatert";
- if(fails.length)$("error").textContent="Noen markeder kunne ikke hentes. Binance kan begrense forespørsler eller være utilgjengelig.";
- btn.disabled=false;
-}
-$("scan").addEventListener("click",scan);
-$("tf").addEventListener("change",scan);
-scan();
-</script>
-</body></html>
+function ema(a,p){let k=2/(p+1),o=[a[0]];for(let i=1;i<a.length;i++)o.push(a[i]*k+o[i-1]*(1-k));return o}
+function rsi(a,p=14){let g=0,l=0;for(let i=a.length-p;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}let rs=(g/p)/((l/p)||1e-10);return 100-100/(1+rs)}
+function macd(a){let e12=ema(a,12),e26=ema(a,26),m=a.map((_,i)=>e12[i]-e26[i]),s=ema(m,9);return {h:m.at(-1)-s.at(-1),prev:m.at(-2)-s.at(-2)}}
+function parse(rows){return rows.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}))}
+function aggregate45(rows){let out=[];for(let i=0;i+2<rows.length;i+=3){let g=rows.slice(i,i+3);out.push({t:g[0].t,o:g[0].o,h:Math.max(...g.map(x=>x.h)),l:Math.min(...g.map(x=>x.l)),c:g[2].c,v:g.reduce((s,x)=>s+x.v,0)})}return out}
+async function fetchCandles(sym,interval,limit=120){let it=interval==="45m"?"15m":interval;let u=`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${it}&limit=${interval==="45m"?limit*3:limit}`;let r=await fetch(u);if(!r.ok)throw Error("Binance "+r.status);let d=parse(await r.json());return interval==="45m"?aggregate45(d):d}
+function contextInterval(tf){return ({"1m":"15m","5m":"1h","15m":"4h","30m":"4h","45m":"4h","1h":"4h","2h":"1d","3h":"1d","5h":"1d","1d":"1d"})[tf]}
+function inspect(rows){let c=rows.map(x=>x.c),v=rows.map(x=>x.v),e9=ema(c,9),e21=ema(c,21),e50=ema(c,50),r=rsi(c),m=macd(c),last=c.at(-1),atr=0;
+for(let i=rows.length-14;i<rows.length;i++){let x=rows[i],p=rows[i-1].c;atr+=Math.max(x.h-x.l,Math.abs(x.h-p),Math.abs(x.l-p))}atr/=14;
+let avg=v.slice(-21,-1).reduce((a,b)=>a+b,0)/20,vr=avg?v.at(-1)/avg:1,trend=e9.at(-1)>e21.at(-1)&&e21.at(-1)>e50.at(-1)?1:e9.at(-1)<e21.at(-1)&&e21.at(-1)<e50.at(-1)?-1:0,dist=atr?Math.abs(last-e9.at(-1))/atr:0;
+return {last,atr,r,trend,mom:m.h>0?1:m.h<0?-1:0,rising:m.h>m.prev,pullback:dist<.45,stretched:dist>1.65,vr,e9:e9.at(-1),e21:e21.at(-1)}}
+function evaluate(symbol,br,cr){if(br.length<70||cr.length<70)throw Error("For lite historikk");let b=inspect(br),h=inspect(cr),d=0;
+if(h.trend===1)d+=2;else if(h.trend===-1)d-=2;if(b.trend===1)d+=2;else if(b.trend===-1)d-=2;if(b.mom===1)d++;else if(b.mom===-1)d--;if(b.r>50&&b.r<70)d++;else if(b.r<50&&b.r>30)d--;if(b.vr>1.25)d+=d>=0?1:-1;
+let side=d>=3?"LONG":d<=-3?"SHORT":"NONE",aligned=(side==="LONG"&&h.trend===1)||(side==="SHORT"&&h.trend===-1),early=(side==="LONG"&&b.mom===1&&b.r<53)||(side==="SHORT"&&b.mom===-1&&b.r>47),late=b.stretched&&((side==="LONG"&&b.last>b.e9)||(side==="SHORT"&&b.last<b.e9)),timing=b.pullback&&((side==="LONG"&&b.last>=b.e21)||(side==="SHORT"&&b.last<=b.e21)),state="WAIT";
+if(side!=="NONE"&&late)state="LATE";else if(side!=="NONE"&&aligned&&timing&&b.vr>.8)state="ENTRY";else if(side!=="NONE"&&early)state="EARLY";
+return {symbol,state,side,score:Math.min(5,Math.abs(d)),price:b.last,sl:side==="LONG"?b.last-1.5*b.atr:side==="SHORT"?b.last+1.5*b.atr:null,tp:side==="LONG"?b.last+2*b.atr:side==="SHORT"?b.last-2*b.atr:null,rsi:b.r,vol:b.vr,context:h.trend===1?"Opptrend":h.trend===-1?"Nedtrend":"Uklart",timing:b.stretched?"Strukket":b.pullback?"Nær EMA-pullback":"Ingen tydelig pullback"}}
+function render(){let a=activeFilter==="ALL"?allResults:allResults.filter(x=>x.state===activeFilter);$("signals").innerHTML=a.length?a.map(x=>{let cl={ENTRY:"entry",EARLY:"early",LATE:"late",WAIT:"wait"}[x.state],title=x.state==="ENTRY"?x.side+" ENTRY":x.state==="EARLY"?x.side+" TIDLIG":x.state==="LATE"?"MULIGT SEN":"VENT";return `<div class="card signal"><div class="topline"><div><div class="coin">${x.symbol.replace("USDT","")} <span class="muted">/ USDT</span></div><div class="muted" style="margin-top:4px">Pris ${fmt(x.price)}</div></div><span class="tag ${cl}">${title}</span></div><div class="bar"><span style="width:${x.score/5*100}%"></span></div><div class="topline small" style="margin-top:5px"><span>Indikator-score</span><span>${x.score}/5</span></div><div class="grid2"><div class="metric"><small>Høyere tidsramme</small><b>${x.context}</b></div><div class="metric"><small>Timing</small><b>${x.timing}</b></div><div class="metric"><small>RSI (14)</small><b>${x.rsi.toFixed(1)}</b></div><div class="metric"><small>Volum mot snitt</small><b>${x.vol.toFixed(2)}x</b></div><div class="metric"><small>Illustrativ stop-loss</small><b>${x.sl===null?"–":fmt(x.sl)}</b></div><div class="metric"><small>Illustrativ take-profit</small><b>${x.tp===null?"–":fmt(x.tp)}</b></div></div></div>`}).join(""):'<div class="card muted">Ingen signaler i denne kategorien nå.</div>'}
+async function scan(){let btn=$("scan");btn.disabled=true;$("status").textContent="Analyserer";$("error").textContent="";$("signals").innerHTML='<div class="card muted">Henter prisdata og sammenligner tidsrammer…</div>';let tf=$("tf").value,ctx=contextInterval(tf),out=[],bad=[];
+await Promise.all(symbols.map(async s=>{try{let [a,b]=await Promise.all([fetchCandles(s,tf),fetchCandles(s,ctx)]);out.push(evaluate(s,a,b))}catch(e){bad.push(s)}}));
+allResults=out.sort((a,b)=>b.score-a.score);$("count").textContent=out.length;$("entries").textContent=out.filter(x=>x.state==="ENTRY").length;$("early").textContent=out.filter(x=>x.state==="EARLY").length;$("shorts").textContent=out.filter(x=>x.side==="SHORT"&&x.state!=="WAIT").length;$("updated").textContent=new Date().toLocaleTimeString("no-NO",{hour:"2-digit",minute:"2-digit"});$("status").textContent=bad.length?"Delvis data":"Oppdatert";if(bad.length)$("error").textContent="Noen markeder kunne ikke hentes. Binance kan begrense forespørsler eller være utilgjengelig.";if(!out.length)$("error").textContent="Ingen data mottatt. Sjekk nettforbindelsen eller prøv igjen senere.";render();btn.disabled=false}
+$("scan").addEventListener("click",scan);$("tf").addEventListener("change",scan);document.querySelectorAll("#filters button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#filters button").forEach(x=>x.classList.remove("active"));b.classList.add("active");activeFilter=b.dataset.filter;render()}));scan();
+</script></body></html>
