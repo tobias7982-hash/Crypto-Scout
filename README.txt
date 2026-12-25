@@ -1,8 +1,7 @@
-CRYPTO SCOUT V2 – IPHONE WEBAPP
+CRYPTO SCOUT V3 – iPhone
+1. Pakk ut ZIP-filen i Filer på iPhone.
+2. Last opp index.html og manifest.json til roten av GitHub-repoet, og erstatt eksisterende filer.
+3. Commit changes og åpne GitHub Pages-lenken på nytt.
 
-Last opp index.html og manifest.json til rotmappen i GitHub-repositoryet og commit endringene.
-Tidsrammer: 1m, 5m, 15m, 30m, 45m, 1h, 2h, 3h, 5h og 1d.
-45m bygges ved å aggregere tre 15m-lys. Andre intervaller hentes fra Binance.
-Signalene er ENTRY, TIDLIG SETUP, SEN og VENT. Analysen sammenholder valgt tidsramme med en høyere tidsramme.
-Dette er regelbasert teknisk analyse, ikke prediktiv AI. Poengscore er ikke gevinstsannsynlighet. Ingen handler utføres.
-Ingen treffsikkerhet er garantert. Test historisk og på papir med gebyrer, spread og slippage før ekte penger.
+V3 henter opptil 100 kvalifiserte USDT spot-markeder fra Binance sortert etter 24t omsetning. Stablecoins og leveraged tokens filtreres bort. 45m, 3h og 5h bygges fra lavere intervaller. Skanning kan ta litt tid og enkelte markeder kan feile ved rate limits.
+Dette er regelbasert teknisk analyse, ikke AI eller finansråd. Score er ikke sannsynlighet for gevinst. Ingen handler utføres. Bruk papirhandel og test strategien før ekte penger.
